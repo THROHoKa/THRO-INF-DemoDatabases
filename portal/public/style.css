@@ -1,0 +1,57 @@
+* { box-sizing: border-box }
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #23332d; background: #f3f5ef; --ink: #173c2c; --green: #245b42; --line: #cfdbd0; --muted: #4a6556 }
+body { margin: 0 }
+a { color: #235d43; text-underline-offset: .2em }
+[hidden] { display: none !important }
+.site-header { min-height: 4.5rem; border-bottom: 1px solid var(--line); display: flex; padding: .875rem max(1.2rem, calc((100% - 1120px) / 2)); align-items: center; justify-content: space-between; gap: 1rem; background: #f9fbf5 }
+.brand { color: var(--ink); text-decoration: none; font-weight: 780; font-size: 1.15rem }
+.page { width: min(1120px, calc(100% - 2.4rem)); margin: 3rem auto 4rem }
+h1, h2, h3, p { margin: 0 }
+h1 { margin-bottom: 2rem; line-height: 1.05; color: var(--ink); font-size: clamp(2.3rem, 6vw, 4.4rem); letter-spacing: -.055em }
+h2 { font-size: 1.27rem; margin-bottom: .95rem; line-height: 1.45 }
+h3 { line-height: 1.35 }
+p { line-height: 1.55 }
+.panel-section { margin-bottom: 2.2rem }
+.quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: .85rem }
+.quiz-card, .workspace, .schema, .completion { background: #fff; border: 1px solid var(--line); border-radius: .7rem; padding: 1.2rem; min-width: 0 }
+.quiz-card { display: flex; flex-direction: column; align-items: flex-start; gap: .7rem }
+.quiz-card p { color: var(--muted) }
+.quiz-card .score { margin-top: auto; font-size: .9rem; font-weight: 650; color: var(--ink) }
+.card-header, .tracker { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: .65rem }
+.database-name { font: 650 .85rem ui-monospace, monospace; color: var(--muted) }
+.button { display: inline-flex; gap: .4rem; align-items: center; text-decoration: none; justify-content: center; background: var(--green); color: #fff; padding: .65rem .95rem; border-radius: .4rem; border: 1px solid transparent; font: 650 .9rem system-ui, sans-serif; cursor: pointer }
+.button:hover { background: #194733 }
+.button:disabled { opacity: .65; cursor: default }
+.button-outline { background: transparent; color: var(--ink); border-color: #9eb4a3 }
+.button-outline:hover { background: #e3eee4 }
+.pass { border-radius: .3rem; padding: .23rem .5rem; background: #deeee0; color: #1e5538; font-size: .82rem; font-weight: 720 }
+.material-list { border-block: 1px solid var(--line); }
+.material-row { display: grid; grid-template-columns: minmax(110px, 1fr) 4fr; padding: .75rem .45rem; gap: .6rem; align-items: baseline }
+.material-row + .material-row { border-top: 1px solid var(--line) }
+.material-row h3 { font-size: .96rem }
+.material-links { display: flex; gap: .8rem 1.25rem; flex-wrap: wrap }
+.back-link { display: inline-block; margin-bottom: 1.3rem }
+.back-link + .database-name { margin-bottom: .42rem }
+.quiz-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; align-items: start }
+.tracker { font-weight: 650; font-size: .86rem; color: var(--muted) }
+progress { width: 100%; height: .45rem; margin: .65rem 0 1.2rem; accent-color: var(--green); display: block }
+.sql-editor { background: #f4f8f2; border: 1px solid var(--line); border-radius: .5rem; padding: .8rem 1rem }
+pre, textarea, .schema-table { font: .9rem/1.53 ui-monospace, Consolas, monospace; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
+.input-label { display: block; margin: .65rem 0 .35rem; font-weight: 650; font-size: .86rem }
+textarea { width: 100%; min-height: 6rem; resize: vertical; border: 1px solid #97b39c; border-radius: .35rem; padding: .6rem; background: #fff; color: #182b21 }
+:focus-visible { outline: 2px solid #367d58; outline-offset: 3px }
+.actions { margin-top: 1rem }
+.feedback { min-height: 1.6rem; margin-top: .65rem }
+.error { color: #9d2922 }
+.success { color: #1d603d }
+.schema h2 { font-size: 1.03rem }
+.schema-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem }
+.schema-table { background: #f7faf6; border: 1px solid var(--line); border-radius: .35rem; min-width: 0 }
+.schema-table h3 { padding: .35rem .45rem; border-bottom: 1px solid var(--line); font-size: .77rem; overflow-wrap: anywhere }
+.schema-table ul { margin: 0; padding: .35rem .45rem; list-style: none }
+.schema-table li { font-size: .74rem; overflow-wrap: anywhere }
+.completion { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; width: min(100%, 420px) }
+.completion h2 { margin: 0 }
+@media (max-width: 760px) { .page { margin-top: 2rem } .quiz-layout { grid-template-columns: 1fr } .schema { grid-row: 1 } }
+@media (max-width: 450px) { .material-row { grid-template-columns: 1fr } }
