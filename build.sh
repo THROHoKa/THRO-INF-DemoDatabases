@@ -145,7 +145,7 @@ fi
 compose=("${docker[@]}" compose --env-file "$root/.env" -f "$root/compose.yaml")
 "${compose[@]}" config --quiet
 "${compose[@]}" --profile setup pull mssql load-datasets dbgate
-"${compose[@]}" build lab
+"${compose[@]}" build lab slides
 "${compose[@]}" up -d --wait --wait-timeout 300 mssql
 "${compose[@]}" run --rm --name demo-databases-loader load-datasets
 "${compose[@]}" up -d --wait --wait-timeout 150 dbgate lab

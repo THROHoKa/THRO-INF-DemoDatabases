@@ -8,6 +8,8 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
       MSSQL_SA_PASSWORD: "${DEMO_SQL_PASSWORD:?Run the installer first}"
+    ports:
+      - "127.0.0.1:${SQL_PORT:-14330}:1433"
     volumes:
       - sql-data:/var/opt/mssql
     healthcheck:
@@ -63,11 +65,30 @@ services:
       retries: 24
     restart: unless-stopped
 
+  slides:
+    build: ./slides-service
+    environment:
+      SLIDES_REPOSITORY_URL: "${SLIDES_REPOSITORY_URL-https://github.com/THROHoKa/THRO-INF-Material}"
+      SLIDES_REF: "${SLIDES_REF:-main}"
+      SLIDE_SQL_SERVICE_URL: http://lab:8081
+    ports:
+      - "127.0.0.1:${SLIDES_PORT:-8090}:8090"
+    volumes:
+      - slides-data:/var/lib/lecture-slides
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8091/healthz').then(r => { process.exitCode = r.ok ? 0 : 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+
   lab:
     build: ./portal
     environment:
       QUIZ_DB_PASSWORD: "${QUIZ_DB_PASSWORD:?Run the installer first}"
       DBGATE_PORT: "${DBGATE_PORT:-3000}"
+      SLIDES_SERVICE_URL: http://slides:8091
+      SLIDES_PORT: "${SLIDES_PORT:-8090}"
     ports:
       - "127.0.0.1:${LAB_PORT:-8080}:8080"
     volumes:
@@ -78,6 +99,8 @@ services:
     depends_on:
       mssql:
         condition: service_healthy
+      slides:
+        condition: service_started
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r => { process.exitCode = r.ok ? 0 : 1 }).catch(() => { process.exitCode = 1 })"]
       interval: 5s
@@ -88,3 +111,4 @@ services:
 volumes:
   sql-data:
   dbgate-data:
+  slides-data:

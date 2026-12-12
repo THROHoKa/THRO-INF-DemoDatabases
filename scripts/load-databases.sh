@@ -106,3 +106,15 @@ for database in Students BikeStore Zoo Addresses Animals Flights Movies; do
         IF IS_ROLEMEMBER(N'db_datareader', N'demo_quiz') <> 1
             ALTER ROLE [db_datareader] ADD MEMBER [demo_quiz];"
 done
+
+# A distinct login for the slide editor. Derive its credential inside the containers.
+slide_password="Slide7_$(printf 'demo-slide-sql:%s' "$QUIZ_DB_PASSWORD" | sha256sum | cut -d ' ' -f 1)"
+query -d master -Q "IF SUSER_ID(N'demo_slide_zoo') IS NULL
+    CREATE LOGIN [demo_slide_zoo] WITH PASSWORD = N'$slide_password', DEFAULT_DATABASE = [Zoo], CHECK_POLICY = OFF;
+ELSE
+    ALTER LOGIN [demo_slide_zoo] WITH PASSWORD = N'$slide_password';"
+unset slide_password
+query -d Zoo -Q "IF USER_ID(N'demo_slide_zoo') IS NULL
+    CREATE USER [demo_slide_zoo] FOR LOGIN [demo_slide_zoo] WITH DEFAULT_SCHEMA = [dbo];
+GRANT SELECT ON OBJECT::dbo.Animal TO [demo_slide_zoo];
+GRANT SELECT ON OBJECT::dbo.Relishes TO [demo_slide_zoo];"

@@ -35,9 +35,68 @@ The first run downloads the official Microsoft SQL Server 2022 and DbGate Commun
 Open [SQL Lab](http://127.0.0.1:8080) or the address printed by the build. Click **Open DbGate** to reach the preconfigured database tool. In DbGate, expand **Demo databases (SQL Server)** and select the database for your exercise.
 
 - For an interactive quiz, choose a unit on the start page. Complete only the missing fragment. SQL errors and result mismatches leave you on the same question. You earn one point for each correct answer, and completing a quiz displays **Passed** and your score on the start page.
-- For a file exercise, download a `_task.sql` file and paste it into DbGate's query editor. Write answers below the comments. Run the whole script so its `USE` statement selects the database. If you run only a selection, choose the correct database in DbGate first. The matching file without `_task` is the worked solution. [DbGate SQL editor](https://docs.dbgate.io/dbgate/sql-and-queries/sql-editor/index.html)
+- In **SQL Files** or **Exercises**, click an exercise name to open it in a new DbGate query tab with its database selected. Write answers below the comments and run your queries when ready. Use **Download** if you want the `_task.sql` file. The matching file without `_task` is the worked solution. [DbGate SQL editor](https://docs.dbgate.io/dbgate/sql-and-queries/sql-editor/index.html)
 
 The default [DbGate address](http://127.0.0.1:3000) and the SQL Lab address are local to your computer. If a port is already in use, add `LAB_PORT=8081` or `DBGATE_PORT=3001` to the generated `.env` and rerun the build.
+
+## 4. Connect with a desktop SQL client
+
+The normal lab start publishes SQL Server on `127.0.0.1:14330` on your computer. When updating an existing lab, run the usual build again to apply the port mapping and keep your database volume.
+
+Create a **Microsoft SQL Server** connection in SSMS, DBeaver, or another SQL client.
+
+| Setting | Value |
+| --- | --- |
+| Server in SSMS | `tcp:127.0.0.1,14330` |
+| Host and port in clients with separate fields | Host `127.0.0.1`, port `14330` |
+| Authentication | SQL Server Authentication |
+| User | `sa` |
+| Password | The value of `DEMO_SQL_PASSWORD` in this checkout's generated `.env` |
+| Database | The database for your exercise, for example `Students` or `Flights` |
+| Encryption | Enabled. Turn on **Trust server certificate** for this local lab. |
+
+If port `14330` is busy, add `SQL_PORT=14331` to `.env`, rerun the build, and use that port in your client. If you previously added this mapping to `compose.override.yaml`, remove that entry from the override. Run `docker compose port mssql 1433` to see the active host address and port, and `SELECT DB_NAME() AS CurrentDatabase;` in your SQL client to check the selected database.
+
+If you are on a different computer and have SSH access to the Docker host, forward the port from that computer with `ssh -L 127.0.0.1:14330:127.0.0.1:14330 user@docker-host`. Replace `user@docker-host` with your SSH login, keep the SSH session open, and use the same local client settings. If you set a different `SQL_PORT` on the host, use it for the second port in the SSH command.
+
+## 5. Open and update lecture slides
+
+The normal lab start downloads the first copy from [THRO-INF-Material](https://github.com/THROHoKa/THRO-INF-Material). Open **Lecture slides** on the SQL Lab start page and choose a chapter. The slides open in a separate tab and the installed copy stays available offline.
+
+Click **Update Slides** to check for a newer Git revision. The lab displays the active revision and keeps it available while downloading and checking the new files. If the download or validation fails, the current copy remains available.
+
+The slides use `127.0.0.1:8090` by default. If that port is in use, add `SLIDES_PORT=8092` to `.env` and rerun the build. Set `SLIDES_REPOSITORY_URL` and `SLIDES_REF` in `.env` to change the source or branch. The default branch is `main`. Set `SLIDES_REPOSITORY_URL=` to disable updates from Git. The volume named `slides-data` stores the published copies.
+
+For authors, add each deck at `slides/<id>/index.html`. Use a stable folder ID and relative asset links. Register the deck in `slides/slides.json`, whose order controls the lab list.
+
+```json
+[
+  { "id": "01_Introduction", "title": "Chapter 1 – Introduction" },
+  { "id": "02_Relational_Algebra", "title": "Chapter 2 – Relational models and relational algebra" }
+]
+```
+
+Scripts on the Docker host can trigger the same action and check its status. Replace `8080` in both the URL and the `Origin` header if the lab uses another port.
+
+```sh
+curl -X POST http://127.0.0.1:8080/api/slides/update \
+  -H 'Origin: http://127.0.0.1:8080' \
+  -H 'Content-Type: application/json' --data '{}'
+curl http://127.0.0.1:8080/api/slides
+```
+
+PowerShell equivalent:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8080/api/slides/update -Method Post -Headers @{Origin='http://127.0.0.1:8080'} -ContentType 'application/json' -Body '{}'
+Invoke-RestMethod http://127.0.0.1:8080/api/slides
+```
+
+The POST returns HTTP `202` while the refresh runs. Poll the status until `state` is `idle`, then check `active.revision` and `lastError`.
+
+### Run the SQL exercise in the slides
+
+Open the **SQL Test** deck from **Lecture slides** and use its **Run** button. The viewer sends the query to the lab and displays the returned rows. The editor accepts a single read-only SELECT on `dbo.Animal` and `dbo.Relishes`. It lists up to 100 rows. The lesson uses the live Zoo teaching database.
 
 ## Stop, resume, or check the setup
 

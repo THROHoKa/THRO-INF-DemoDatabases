@@ -10,7 +10,7 @@ $envFile = Join-Path $root '.env'
 
 function Invoke-Docker {
     & $script:DockerExe @args
-    if ($LASTEXITCODE -ne 0) { throw "Docker command failed (exit code $LASTEXITCODE)." }
+    if ($LASTEXITCODE -ne 0) { throw "Docker command failed (exit code $LASTEXITCODE): docker $($args -join ' ')" }
 }
 function Find-Docker {
     $cmd = Get-Command docker.exe -ErrorAction SilentlyContinue
@@ -123,7 +123,7 @@ Remove-Variable savedEnvironment
 $compose = @('compose','--env-file',$envFile,'-f',(Join-Path $root 'compose.yaml'))
 Invoke-Docker @compose config --quiet
 Invoke-Docker @compose --profile setup pull mssql load-datasets dbgate
-Invoke-Docker @compose build lab
+Invoke-Docker @compose build lab slides
 Invoke-Docker @compose up -d --wait --wait-timeout 300 mssql
 Invoke-Docker @compose run --rm --name demo-databases-loader load-datasets
 Invoke-Docker @compose up -d --wait --wait-timeout 150 dbgate lab

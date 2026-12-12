@@ -22,3 +22,11 @@ These Microsoft SQL Server projects are teaching examples. Give each new databas
 - Put USE [DatabaseName]; before exercises and solution queries. Task files may contain that database-selection statement, and have no solution queries.
 - Keep .env and the optional local installer skill out of Git.
 - The portal service hosts the student start page and SQL-fragment quizzes. Grade live SQL results using the read-only quiz login.
+
+## Docker builds on the project owner's Windows computer
+
+This agent environment cannot run or restart the Docker containers in this checkout. After each change that requires a container build or rebuild, give the project owner the full copyable PowerShell command below so they can run it on their computer. Use the same handoff when the owner asks for a rebuild. Record whether the owner has confirmed the run before describing the containers as rebuilt.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File 'C:\Users\hoka416\LRZ Sync+Share\( Home )\0__DB-INF\DemoDatabases\build.ps1'
+```

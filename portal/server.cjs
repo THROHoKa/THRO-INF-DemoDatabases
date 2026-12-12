@@ -87,7 +87,7 @@ function resultMatches(actual, expected) {
   return actualRows.every((row, i) => row === expectedRows[i]);
 }
 
-function createLabServer({ password, dbgatePort, courseRoot, compare, probe }) {
+function createLabServer({ password, dbgatePort, courseRoot, compare, probe, slidesServiceUrl, slidesPort = 8090 }) {
   const secret = crypto.createHmac('sha256', password).update('demo-quiz-progress-v1').digest();
   const signature = encoded => crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
 
@@ -177,6 +177,23 @@ function createLabServer({ password, dbgatePort, courseRoot, compare, probe }) {
       const route = url.pathname;
       const progress = getProgress(request);
       if (request.method === 'GET') {
+        if (route.startsWith('/open-in-dbgate/')) {
+          const page = await fs.readFile(path.join(site, 'open-query.html'));
+          response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          return response.end(page);
+        }
+        if (route === '/api/slides') {
+          if (!slidesServiceUrl) {
+            return send(response, 200, { configured: false, state: 'idle', active: null, lastError: null, slidesPort });
+          }
+          try {
+            const upstream = await fetch(new URL('/status', slidesServiceUrl), { signal: AbortSignal.timeout(3000) });
+            if (!upstream.ok) throw new Error('Slide status unavailable');
+            return send(response, 200, { ...await upstream.json(), slidesPort });
+          } catch {
+            return send(response, 503, { message: 'The slide service is temporarily unavailable.' });
+          }
+        }
         if (route === '/healthz') {
           await probe();
           return send(response, 200, {ready: true});
@@ -189,13 +206,23 @@ function createLabServer({ password, dbgatePort, courseRoot, compare, probe }) {
           const id = route.slice('/api/quiz/'.length);
           return own(quizzes, id) ? send(response, 200, currentQuestion(id, progress)) : send(response, 404, {});
         }
-        if (route.startsWith('/materials/')) {
-          const [, , folder, file, rest] = route.split('/').map(decodeURIComponent);
+        if (route.startsWith('/materials/') || route.startsWith('/api/materials/')) {
+          const editor = route.startsWith('/api/materials/');
+          const root = editor ? '/api/materials/' : '/materials/';
+          let parts;
+          try { parts = route.slice(root.length).split('/').map(decodeURIComponent); }
+          catch { return send(response, 404, {}); }
+          const [folder, file, rest] = parts;
           const materials = await getMaterials();
           if (rest !== undefined || !materials.some(group => group.folder === folder && group.names.includes(file))) {
             return send(response, 404, {});
           }
           const content = await fs.readFile(path.join(courseRoot, folder, file));
+          if (editor) {
+            const database = folder === 'Bikestore' ? 'BikeStore' : folder;
+            const title = database + ' · ' + file.replace(/_task\.sql$/, '');
+            return send(response, 200, { dbgatePort, database, title, sql: content.toString('utf8').replace(/^\uFEFF/, '') });
+          }
           response.writeHead(200, {
             'Content-Type': 'text/plain; charset=utf-8',
             'Content-Disposition': 'attachment; filename="' + file + '"'
@@ -205,13 +232,38 @@ function createLabServer({ password, dbgatePort, courseRoot, compare, probe }) {
         const assets = {
           '/': ['index.html', 'text/html'],
           '/app.js': ['app.js', 'text/javascript'],
-          '/style.css': ['style.css', 'text/css']
+          '/open-query.js': ['open-query.js', 'text/javascript'],
+          '/style.css': ['style.css', 'text/css'],
+          '/th-rosenheim.svg': ['th-rosenheim.svg', 'image/svg+xml']
         };
         if (own(assets, route)) {
           const [asset, type] = assets[route];
           const content = await fs.readFile(path.join(site, asset));
           response.writeHead(200, {'Content-Type': type + '; charset=utf-8'});
           return response.end(content);
+        }
+      }
+
+      if (request.method === 'POST' && route === '/api/slides/update') {
+        if (request.headers.origin !== 'http://' + host ||
+            request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+          return send(response, 403, { message: 'Submit from the local lab origin.' });
+        }
+        let body;
+        try { body = await readBody(request); }
+        catch { return send(response, 400, { message: 'Send an empty JSON object.' }); }
+        if (!body || Array.isArray(body) || typeof body !== 'object' || Object.keys(body).length) {
+          return send(response, 400, { message: 'Send an empty JSON object.' });
+        }
+        if (!slidesServiceUrl) return send(response, 503, { message: 'The slide repository is not configured.' });
+        try {
+          const upstream = await fetch(new URL('/update', slidesServiceUrl), {
+            method: 'POST', signal: AbortSignal.timeout(3000)
+          });
+          if (![202, 503].includes(upstream.status)) throw new Error('Slide update unavailable');
+          return send(response, upstream.status, await upstream.json());
+        } catch {
+          return send(response, 503, { message: 'The slide service is temporarily unavailable.' });
         }
       }
 
@@ -334,8 +386,15 @@ if (require.main === module) {
   if (!password) throw new Error('QUIZ_DB_PASSWORD must be set.');
   const dbgatePort = Number(process.env.DBGATE_PORT || 3000);
   if (!Number.isInteger(dbgatePort) || dbgatePort < 1 || dbgatePort > 65535) throw new Error('Invalid DbGate port.');
-  const service = createLabServer({ password, dbgatePort, courseRoot: '/course', ...databaseAccess(password) });
+  const slidesPort = Number(process.env.SLIDES_PORT || 8090);
+  if (!Number.isInteger(slidesPort) || slidesPort < 1 || slidesPort > 65535) throw new Error('Invalid slides port.');
+  const slidesServiceUrl = process.env.SLIDES_SERVICE_URL;
+  const service = createLabServer({
+    password, dbgatePort, slidesPort, slidesServiceUrl, courseRoot: '/course', ...databaseAccess(password)
+  });
   service.listen(8080, '0.0.0.0');
+  const { createSlideSqlServer, createZooRunner } = require('./slide-sql.cjs');
+  createSlideSqlServer({ run: createZooRunner(password) }).listen(8081, '0.0.0.0');
 }
 
 module.exports = { createLabServer, compileFragment, resultMatches };
