@@ -52,7 +52,7 @@ function showHome(lab) {
     const links = element('div', '', 'material-links');
     for (const name of group.names) {
       const titles = {'Basic SQL Queries_task.sql': 'Basic SQL',
-        'Advanced SQL Queries_task.sql': 'Advanced SQL', 'Divisions SQL_task.sql': 'Relational division'};
+        'Advanced SQL Queries_task.sql': 'Advanced SQL', 'Divisions SQL_task.sql': 'Relational division', 'Division SQL Queries_task.sql': 'Relational division', 'Recursion SQL Queries_task.sql': 'Recursion', 'Advanced Recursion SQL Queries_task.sql': 'Advanced recursion'};
       links.append(link(titles[name],
         '/materials/' + encodeURIComponent(group.folder) + '/' + encodeURIComponent(name)));
     }

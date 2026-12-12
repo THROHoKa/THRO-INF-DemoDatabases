@@ -9,174 +9,7 @@ USE [Movies];
 
 -- One-table queries
 
--- Exercise 01. List each movie-property pair with the property written in uppercase.
--- Return: Movie, Property.
-SELECT movie AS [Movie], UPPER(property) AS [Property]
-FROM movies
-ORDER BY movie, property;
--- Expected result with the demo data (159 rows)
--- Movie | Property
--- 12th Fail | BIOGRAPHY
--- 12th Fail | DRAMA
--- 20 Days in Mariupol | DOCUMENTARY
--- 20 Days in Mariupol | WAR
--- All Quiet on the Western Front | DRAMA
--- All Quiet on the Western Front | WAR
--- Chainsaw Man - The Movie: Reze Arc | ACTION
--- Chainsaw Man - The Movie: Reze Arc | ADVENTURE
--- Chainsaw Man - The Movie: Reze Arc | ANIMATION
--- Chainsaw Man - The Movie: Reze Arc | ANIME
--- Close | COMING OF AGE
--- Close | DRAMA
--- Dead Snow | SPLATTER
--- Dead Snow | TRASH
--- Demon Slayer: Kimetsu No Yaiba Infinity Castle | ACTION
--- Demon Slayer: Kimetsu No Yaiba Infinity Castle | ADVENTURE
--- Demon Slayer: Kimetsu No Yaiba Infinity Castle | ANIMATION
--- Demon Slayer: Kimetsu No Yaiba Infinity Castle | ANIME
--- Dhurandhar | ACTION
--- Dhurandhar | CRIME
--- Dhurandhar | THRILLER
--- Dhurandhar: The Revenge | ACTION
--- Dhurandhar: The Revenge | CRIME
--- Dhurandhar: The Revenge | THRILLER
--- Die Hard | ACTION
--- Die Hard | CHRISTMAS
--- Drishyam 2 | CRIME
--- Drishyam 2 | DRAMA
--- Drishyam 2 | MYSTERY
--- Dune: Part Two | ACTION
--- Dune: Part Two | ADVENTURE
--- Dune: Part Two | DRAMA
--- Dune: Part Two | SCI-FI
--- Everything Everywhere All at Once | ACTION
--- Everything Everywhere All at Once | ADVENTURE
--- Everything Everywhere All at Once | COMEDY
--- Everything Everywhere All at Once | SCI-FI
--- Flow | ADVENTURE
--- Flow | ANIMATION
--- Flow | FAMILY
--- Gangubai Kathiawadi | BIOGRAPHY
--- Gangubai Kathiawadi | CRIME
--- Gangubai Kathiawadi | DRAMA
--- Guardians of the Galaxy Vol. 3 | ACTION
--- Guardians of the Galaxy Vol. 3 | ADVENTURE
--- Guardians of the Galaxy Vol. 3 | COMEDY
--- Guardians of the Galaxy Vol. 3 | SCI-FI
--- Guardians of the Galaxy Vol. 3 | SUPERHERO
--- Hamnet | BIOGRAPHY
--- Hamnet | DRAMA
--- Hamnet | HISTORY
--- How to Train Your Dragon | ACTION
--- How to Train Your Dragon | ADVENTURE
--- How to Train Your Dragon | COMEDY
--- I Swear | BIOGRAPHY
--- I Swear | DRAMA
--- I'm Still Here | BIOGRAPHY
--- I'm Still Here | DRAMA
--- I'm Still Here | HISTORY
--- Jujutsu Kaisen 0 | ACTION
--- Jujutsu Kaisen 0 | ANIMATION
--- Jujutsu Kaisen 0 | ANIME
--- Jujutsu Kaisen 0 | FANTASY
--- K.G.F: Chapter 2 | ACTION
--- K.G.F: Chapter 2 | CRIME
--- K.G.F: Chapter 2 | DRAMA
--- Kantara | ACTION
--- Kantara | ADVENTURE
--- Kantara | DRAMA
--- Kantara: A Legend - Chapter 1 | ACTION
--- Kantara: A Legend - Chapter 1 | ADVENTURE
--- Kantara: A Legend - Chapter 1 | DRAMA
--- Karthikeya 2 | ACTION
--- Karthikeya 2 | ADVENTURE
--- Karthikeya 2 | FANTASY
--- Kin-dza-dza! | SCI-FI
--- Kin-dza-dza! | TRASH
--- Lost Ladies | COMEDY
--- Lost Ladies | DRAMA
--- Maharaja | ACTION
--- Maharaja | CRIME
--- Maharaja | DRAMA
--- No Other Land | DOCUMENTARY
--- No Other Land | HUMAN RIGHTS
--- Obsession | FANTASY
--- Obsession | HORROR
--- Obsession | THRILLER
--- Oppenheimer | BIOGRAPHY
--- Oppenheimer | DRAMA
--- Oppenheimer | HISTORY
--- Past Lives | DRAMA
--- Past Lives | ROMANCE
--- Perfect Days | DRAMA
--- Perfect Days | SLICE OF LIFE
--- Poor Things | COMEDY
--- Poor Things | DRAMA
--- Poor Things | ROMANCE
--- Project Hail Mary | ADVENTURE
--- Project Hail Mary | COMEDY
--- Project Hail Mary | SCI-FI
--- Punjab '95 | BIOGRAPHY
--- Punjab '95 | CRIME
--- Punjab '95 | DRAMA
--- Puss in Boots: The Last Wish | ACTION
--- Puss in Boots: The Last Wish | ADVENTURE
--- Puss in Boots: The Last Wish | ANIMATION
--- RRR | ACTION
--- RRR | ADVENTURE
--- RRR | DRAMA
--- Rocketry: The Nambi Effect | BIOGRAPHY
--- Rocketry: The Nambi Effect | DRAMA
--- Sita Ramam | ACTION
--- Sita Ramam | DRAMA
--- Sita Ramam | MUSICAL
--- Society of the Snow | ADVENTURE
--- Society of the Snow | BIOGRAPHY
--- Society of the Snow | DRAMA
--- Spider-Man: Across the Spider-Verse | ACTION
--- Spider-Man: Across the Spider-Verse | ADVENTURE
--- Spider-Man: Across the Spider-Verse | ANIMATION
--- Spider-Man: Brand New Day | ACTION
--- Spider-Man: Brand New Day | ADVENTURE
--- Spider-Man: Brand New Day | SUPERHERO
--- Spider-Man: No Way Home | ACTION
--- Spider-Man: No Way Home | ADVENTURE
--- Spider-Man: No Way Home | FANTASY
--- Spider-Man: No Way Home | SUPERHERO
--- The Batman | ACTION
--- The Batman | CRIME
--- The Batman | MYSTERY
--- The Batman | SUPERHERO
--- The Holdovers | COMEDY
--- The Holdovers | DRAMA
--- The Kashmir Files | DRAMA
--- The Kashmir Files | HISTORY
--- The Odyssey | ACTION
--- The Odyssey | ADVENTURE
--- The Odyssey | DRAMA
--- The Odyssey | MYTHOLOGY
--- The Wild Robot | ADVENTURE
--- The Wild Robot | ANIMATION
--- The Wild Robot | FAMILY
--- The Wild Robot | SCI-FI
--- They Live | HORROR
--- They Live | SCI-FI
--- They Live | TRASH
--- Thirteen Lives | BIOGRAPHY
--- Thirteen Lives | DRAMA
--- Thirteen Lives | THRILLER
--- Top Gun: Maverick | ACTION
--- Top Gun: Maverick | AVIATION
--- Top Gun: Maverick | DRAMA
--- Vikram | ACTION
--- Vikram | CRIME
--- Vikram | MYSTERY
--- You Can See Everything | BIOGRAPHY
--- You Can See Everything | COMEDY
--- You Can See Everything | CRIME
--- You Can See Everything | DOCUMENTARY
-
--- Exercise 02. List each distinct movie once and show how many characters are in its title. Sort
+-- Exercise 01. List each distinct movie once and show how many characters are in its title. Sort
 -- longest titles first.
 -- Return: Movie, Title length.
 SELECT DISTINCT movie AS [Movie], LEN(movie) AS [Title length]
@@ -239,7 +72,7 @@ ORDER BY [Title length] DESC, movie;
 -- Flow | 4
 -- RRR | 3
 
--- Exercise 03. Build a display label in the form 'Movie (Property)' for each Sci-Fi, Splatter, or
+-- Exercise 02. Build a display label in the form 'Movie (Property)' for each Sci-Fi, Splatter, or
 -- Trash entry.
 -- Return: Movie, Display label.
 SELECT movie AS [Movie], CONCAT(movie, ' (', property, ')') AS [Display label]
@@ -260,7 +93,7 @@ ORDER BY property, movie;
 -- Kin-dza-dza! | Kin-dza-dza! (Trash)
 -- They Live | They Live (Trash)
 
--- Exercise 04. Label each movie-property row 'Lecture example property' when the property is
+-- Exercise 03. Label each movie-property row 'Lecture example property' when the property is
 -- Christmas, Trash, or Splatter, and 'Other property' otherwise.
 -- Return: Movie, Property, Group.
 SELECT movie AS [Movie], property AS [Property],
@@ -433,7 +266,7 @@ ORDER BY movie, property;
 -- INNER JOIN with two sources
 
 -- Match genres and themes to a small lookup table defined with VALUES.
--- Exercise 05. Join the movie-property table to an inline VALUES lookup. Map Sci-Fi to Science
+-- Exercise 04. Join the movie-property table to an inline VALUES lookup. Map Sci-Fi to Science
 -- Fiction, Christmas to Christmas Film, and Splatter to Splatter Film.
 -- Return: Movie, Property, Description.
 SELECT m.movie AS [Movie], m.property AS [Property], t.Description
@@ -457,7 +290,7 @@ ORDER BY t.Description, m.movie;
 -- Dead Snow | Splatter | Splatter Film
 
 -- Each table alias looks for a different property of the same movie.
--- Exercise 06. Use two aliases of the movie table to find movies tagged both Action and Adventure.
+-- Exercise 05. Use two aliases of the movie table to find movies tagged both Action and Adventure.
 -- Show both tag columns.
 -- Return: Movie, Genre A, Genre B.
 SELECT a.movie AS [Movie], a.property AS [Genre A], b.property AS [Genre B]
@@ -485,7 +318,7 @@ ORDER BY a.movie;
 
 -- INNER JOIN with three sources
 
--- Exercise 07. Use three aliases of the movie table to find movies tagged Action, Adventure, and
+-- Exercise 06. Use three aliases of the movie table to find movies tagged Action, Adventure, and
 -- Sci-Fi. Show the title and all three tags.
 -- Return: Movie, Genre A, Genre B, Genre C.
 SELECT a.movie AS [Movie], a.property AS [Genre A],
@@ -501,7 +334,7 @@ ORDER BY a.movie;
 -- Everything Everywhere All at Once | Action | Adventure | Sci-Fi
 -- Guardians of the Galaxy Vol. 3 | Action | Adventure | Sci-Fi
 
--- Exercise 08. Use three aliases of the movie table to find movies tagged Drama, Biography, and
+-- Exercise 07. Use three aliases of the movie table to find movies tagged Drama, Biography, and
 -- History. Show the title and all three tags.
 -- Return: Movie, Genre A, Genre B, Genre C.
 SELECT a.movie AS [Movie], a.property AS [Genre A],
@@ -518,7 +351,7 @@ ORDER BY a.movie;
 -- Oppenheimer | Drama | Biography | History
 
 -- Self-join: list each pair of properties for a movie once.
--- Exercise 09. Use a self-join to list all distinct pairs of properties for each movie without
+-- Exercise 08. Use a self-join to list all distinct pairs of properties for each movie without
 -- repeating a pair in reverse order.
 -- Return: Movie, Property A, Property B.
 SELECT a.movie AS [Movie], a.property AS [Property A], b.property AS [Property B]

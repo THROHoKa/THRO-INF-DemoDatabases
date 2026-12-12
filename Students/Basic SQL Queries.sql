@@ -9,95 +9,37 @@ USE [Students];
 
 -- One-table queries
 
--- Exercise 01. Show each student's name in uppercase and extract the year from their birthday.
--- Return: Name in uppercase, Year of birth.
-SELECT UPPER(Name) AS [Name in uppercase], YEAR(Birthday) AS [Year of birth]
-FROM Students
-ORDER BY Name;
--- Expected result with the demo data (50 rows)
--- Name in uppercase | Year of birth
--- ADAM JUNG | 2003
--- ALINA KUHN | 2006
--- ANNA BECKER | 2000
--- ANTON SCHMITT | 2005
--- AYLA ARNOLD | 2004
--- BEN KRUEGER | 2003
--- CLARA KOCH | 2000
--- DAVID SIMON | 2001
--- ELIAS KLEIN | 2007
--- ELISA PETER | 2000
--- ELLA FISCHER | 2002
--- EMIL RICHTER | 2005
--- EMMA BRAUN | 2006
--- ERIK LORENZ | 2007
--- EVA BERGER | 2000
--- FELIX BRAUN | 2005
--- FINN BAUER | 2003
--- FRIEDA VOGEL | 2002
--- GRETA WALTER | 2004
--- HANNA LANG | 2004
--- HENRY WERNER | 2001
--- IDA KELLER | 2006
--- JAKOB BECK | 2007
--- JONA BRANDT | 2005
--- JONAS WEISS | 2003
--- JULIAN SCHUSTER | 2001
--- LEA BRAUN | 2002
--- LENI DIETRICH | 2006
--- LEON WOLF | 2001
--- LIAM MAIER | 2001
--- LINA NEUMANN | 2004
--- LUCA HAAS | 2007
--- LUIS WAGNER | 2005
--- LUISA KRAUS | 2000
--- MARIE SEIDEL | 2002
--- MIA WEBER | 2000
--- MILA SCHOLZ | 2006
--- MORITZ KAISER | 2005
--- NELE HARTMANN | 2000
--- NOAH KLEIN | 2003
--- NORA FUCHS | 2006
--- OSKAR LANGE | 2003
--- PAUL SCHWARZ | 2007
--- PAULA WINTER | 2004
--- SARA SCHOLZ | 2002
--- SIMON GRAF | 2003
--- SOFIA HOFMANN | 2004
--- THEO FRANK | 2001
--- TOM ROTH | 2007
--- ZOE REUTER | 2002
-
--- Exercise 02. Show each lecture's name, uppercase semester code, and room. Display 'To be
+-- Exercise 01. Show each lecture's name, semester code, and room. Display 'To be
 -- announced' when the room is NULL.
 -- Return: Lecture, Semester, Room.
-SELECT Name AS [Lecture], UPPER(Semester) AS [Semester],
+SELECT Name AS [Lecture], Semester,
        COALESCE(Room, 'To be announced') AS [Room]
 FROM Events
 ORDER BY Semester, Name;
 -- Expected result with the demo data (20 rows)
 -- Lecture | Semester | Room
--- Applied Cryptography | SS26 | R128
--- Computer Networks | SS26 | R136
--- Databases II | SS26 | R118
--- Machine Learning | SS26 | R146
--- Programming I | SS26 | R108
--- Data Visualization | SS27 | R142
--- IT Security | SS27 | R132
--- Linear Algebra | SS27 | R104
--- Project Management | SS27 | R114
--- Web Development | SS27 | R122
--- Databases I | WS25 | R101
--- Distributed Systems | WS25 | R139
--- Human-Computer Interaction | WS25 | R121
--- Operating Systems | WS25 | R129
--- Statistics | WS25 | R111
--- Cloud Computing | WS26 | To be announced
--- Computer Graphics | WS26 | R107
--- Mathematics I | WS26 | R115
--- Programming II | WS26 | R125
--- Software Engineering | WS26 | R143
+-- Applied Cryptography | ss26 | R128
+-- Computer Networks | ss26 | R136
+-- Databases II | ss26 | R118
+-- Machine Learning | ss26 | R146
+-- Programming I | ss26 | R108
+-- Data Visualization | ss27 | R142
+-- IT Security | ss27 | R132
+-- Linear Algebra | ss27 | R104
+-- Project Management | ss27 | R114
+-- Web Development | ss27 | R122
+-- Databases I | ws25 | R101
+-- Distributed Systems | ws25 | R139
+-- Human-Computer Interaction | ws25 | R121
+-- Operating Systems | ws25 | R129
+-- Statistics | ws25 | R111
+-- Cloud Computing | ws26 | To be announced
+-- Computer Graphics | ws26 | R107
+-- Mathematics I | ws26 | R115
+-- Programming II | ws26 | R125
+-- Software Engineering | ws26 | R143
 
--- Exercise 03. Build a contact label from the lecturer's name and office. Display 'Not listed'
+-- Exercise 02. Build a contact label from the lecturer's name and office. Display 'Not listed'
 -- when the phone number is missing.
 -- Return: Contact, Phone.
 SELECT CONCAT(Name, ' (', Office, ')') AS [Contact],
@@ -122,7 +64,7 @@ ORDER BY Name;
 -- Tobias Baum (A211) | Not listed
 -- Viktor Engel (A214) | 08031-555-104
 
--- Exercise 04. Show each enrollment's lecture, original grade, grade rounded to a whole number,
+-- Exercise 03. Show each enrollment's lecture, original grade, grade rounded to a whole number,
 -- and whether the grade is pending or recorded.
 -- Return: Lecture, Grade, Rounded grade, Grade status.
 SELECT Event AS [Lecture], Grade AS [Grade],
@@ -261,7 +203,7 @@ ORDER BY Event, Grade;
 
 -- INNER JOIN with two tables
 
--- Exercise 05. Join lectures to lecturers. Show the lecture, semester, lecturer's name, and
+-- Exercise 04. Join lectures to lecturers. Show the lecture, semester, lecturer's name, and
 -- office.
 -- Return: Lecture, Semester, Lecturer, Office.
 SELECT e.Name AS [Lecture], e.Semester AS [Semester],
@@ -292,7 +234,7 @@ ORDER BY l.Name, e.Semester, e.Name;
 -- Computer Networks | ss26 | Viktor Engel | A214
 -- IT Security | ss27 | Viktor Engel | A214
 
--- Exercise 06. Join students to enrollments. Show each student's name, the lecture, semester, and
+-- Exercise 05. Join students to enrollments. Show each student's name, the lecture, semester, and
 -- their grade, including enrollments without a grade.
 -- Return: Student, Lecture, Semester, Grade.
 SELECT s.Name AS [Student], b.Event AS [Lecture],
@@ -432,7 +374,7 @@ ORDER BY s.Name, b.Semester, b.Event;
 -- INNER JOIN with three tables
 
 -- A lecture is identified by its name and semester together.
--- Exercise 07. Join students, enrollments, and lectures. Show student, lecture, semester, room,
+-- Exercise 06. Join students, enrollments, and lectures. Show student, lecture, semester, room,
 -- and grade. Use both parts of the lecture key.
 -- Return: Student, Lecture, Semester, Room, Grade.
 SELECT s.Name AS [Student], e.Name AS [Lecture], e.Semester AS [Semester],
@@ -570,7 +512,7 @@ ORDER BY s.Name, e.Semester, e.Name;
 -- Zoe Reuter | Human-Computer Interaction | ws25 | R121 | 1.7
 -- Zoe Reuter | Cloud Computing | ws26 | NULL | 4.0
 
--- Exercise 08. Join lecturers, lectures, and enrollments. Show each lecturer's name and the
+-- Exercise 07. Join lecturers, lectures, and enrollments. Show each lecturer's name and the
 -- lecture, semester, and grade for every enrollment.
 -- Return: Lecturer, Lecture, Semester, Grade.
 SELECT l.Name AS [Lecturer], e.Name AS [Lecture],
@@ -710,7 +652,7 @@ ORDER BY l.Name, e.Semester, e.Name, b.Grade;
 
 -- Self-join: different lectures taught by the same lecturer.
 -- The < comparison returns each pair only once.
--- Exercise 09. Self-join lectures to find pairs of different lectures taught by the same lecturer.
+-- Exercise 08. Self-join lectures to find pairs of different lectures taught by the same lecturer.
 -- Show each pair once, with both semester codes.
 -- Return: Lecturer, Lecture A, Lecture B, Semester A, Semester B.
 SELECT a.Lecturer AS [Lecturer], a.Name AS [Lecture A],

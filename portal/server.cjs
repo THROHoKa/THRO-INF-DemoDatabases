@@ -131,9 +131,12 @@ function createLabServer({ password, dbgatePort, courseRoot, compare, probe }) {
     const quiz = quizzes[id];
     const index = progress[id];
     if (index >= quiz.questions.length) return { ...quizCard(id, progress), question: null };
-    const { task, kind, prefix, suffix, tables } = quiz.questions[index];
+    const { task, kind, prefix, suffix, tables, view } = quiz.questions[index];
+    // The grader runs the defining SELECT with the read-only quiz login.
+    const displayPrefix = view ? 'CREATE VIEW dbo.' + view + ' AS\n' + prefix : prefix;
+    const instructions = view ? task + ' The lab checks the rows the view would return.' : task;
     const allTables = Object.entries(schemas[quiz.database]);
-    return { ...quizCard(id, progress), question: { index, task, kind, prefix, suffix,
+    return { ...quizCard(id, progress), question: { index, task: instructions, kind, prefix: displayPrefix, suffix,
       schema: allTables.filter(([name]) => !tables || tables.includes(name)) } };
   }
 
@@ -142,7 +145,7 @@ function createLabServer({ password, dbgatePort, courseRoot, compare, probe }) {
     for (const folder of await fs.readdir(courseRoot, { withFileTypes: true })) {
       if (!folder.isDirectory() || !/^[A-Za-z][A-Za-z0-9_]{0,62}$/.test(folder.name)) continue;
       const files = await fs.readdir(path.join(courseRoot, folder.name), { withFileTypes: true });
-      const names = files.filter(file => file.isFile() && /^(Basic SQL Queries|Advanced SQL Queries|Divisions SQL)_task\.sql$/.test(file.name))
+      const names = files.filter(file => file.isFile() && /^(Basic SQL Queries|Advanced SQL Queries|Divisions SQL|Division SQL Queries|Recursion SQL Queries|Advanced Recursion SQL Queries)_task\.sql$/.test(file.name))
         .map(file => file.name).sort();
       if (names.length) groups.push({ folder: folder.name, names });
     }

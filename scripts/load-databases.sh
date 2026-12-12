@@ -93,14 +93,14 @@ for i in "${!databases[@]}"; do
     printf 'Loaded and verified: %s\n' "$database"
 done
 
-# The quizzes use a separate login with read access to the two quiz databases.
+# The quizzes use a separate login with read access to the quiz databases.
 if [[ ! ${QUIZ_DB_PASSWORD:-} =~ ^Quiz7_[a-f0-9]{48}$ ]]; then
     echo 'The local quiz password is missing or invalid. Run the build script.' >&2
     exit 1
 fi
 query -d master -Q "IF SUSER_ID(N'demo_quiz') IS NULL
     CREATE LOGIN [demo_quiz] WITH PASSWORD = N'$QUIZ_DB_PASSWORD', CHECK_POLICY = OFF;"
-for database in Students BikeStore; do
+for database in Students BikeStore Zoo Addresses Animals Flights Movies; do
     query -d "$database" -Q "IF USER_ID(N'demo_quiz') IS NULL
         CREATE USER [demo_quiz] FOR LOGIN [demo_quiz];
         IF IS_ROLEMEMBER(N'db_datareader', N'demo_quiz') <> 1

@@ -1,6 +1,6 @@
 # DemoDatabases
 
-Practice Microsoft T-SQL with five sample databases. The SQL Lab start page links to DbGate, downloadable SQL exercises, the ten-question Students quiz, and three BikeStore quizzes.
+Practice Microsoft T-SQL with six sample databases. The SQL Lab start page links to DbGate, downloadable SQL exercises, and quizzes on Students, BikeStore, Zoo, Animals, and Addresses.
 
 ## 1. Get the files
 
@@ -18,6 +18,7 @@ cd THRO-INF-Databases
 | System | Run from the project folder |
 | --- | --- |
 | Windows PowerShell | `.\build.ps1` |
+| Windows PowerShell alternative | `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File 'C:\Users\hoka416\LRZ Sync+Share\( Home )\0__DB-INF\DemoDatabases\build.ps1'` |
 | macOS Terminal | `bash ./build.sh` |
 | Linux terminal | `bash ./build.sh` |
 
