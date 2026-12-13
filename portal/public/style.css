@@ -3,6 +3,7 @@
 :root {
   color-scheme: light;
   --ink: #252525;
+  --sql-keyword: #1760DB;
   --muted: #58544f;
   --paper: #fff;
   --shell: #f5f4f1;
@@ -201,34 +202,19 @@ p { line-height: 1.55 }
 }
 .material-row + .material-row { border-top: 1px solid var(--line) }
 .material-row h2 { font-size: 1rem }
-.resource-links {
-  display: flex;
-  gap: .38rem .55rem;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.resource-links { display: grid; min-width: 0; margin: 0; padding: 0; list-style: none }
+.resource-links li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: .6rem;
+  padding: .42rem 0;
 }
-.resource-links a {
-  display: inline-block;
-  padding: .22rem .45rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--shell);
-  color: var(--ink);
-  font-size: .87rem;
-  text-decoration: none;
-}
-.resource-links a:hover { border-color: var(--accent-border); background: var(--accent-soft) }
-.resource-links li { display: flex }
-.resource-links li > a:first-child { border-start-end-radius: 0; border-end-end-radius: 0 }
-.resource-links .resource-download {
-  border-inline-start: 0;
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  color: var(--muted);
-}
-.resource-links a:focus-visible { z-index: 1 }
+.resource-links li + li { border-top: 1px solid var(--line) }
+.resource-open { width: fit-content; overflow-wrap: anywhere; font-weight: 600 }
+.resource-download { padding: .36rem .54rem; gap: .3rem; font-size: .8rem }
+.resource-download:hover { border-color: var(--accent-border); background: var(--accent-soft) }
+.download-icon { font-size: 1rem; line-height: 1 }
 
 .back-link { display: inline-block; margin-bottom: .75rem }
 .quiz-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; align-items: start }
@@ -277,4 +263,25 @@ textarea {
   .brand span { padding-left: .4rem }
   .lab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .material-row { grid-template-columns: 1fr }
+}
+
+.sql-keyword { color: var(--sql-keyword) }
+.sql-input { position: relative }
+.sql-input :is(textarea, .sql-input-mirror) {
+  margin: 0;
+  padding: .6rem;
+  border: 1px solid transparent;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  scrollbar-gutter: stable;
+  tab-size: 4;
+  font: .9rem/1.53 var(--mono);
+}
+.sql-input .sql-input-mirror { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+.sql-input textarea { display: block; position: relative; border-color: #bfb6a6; background: transparent; color: transparent; caret-color: var(--ink) }
+.sql-input textarea::selection { color: transparent; background: color-mix(in srgb, var(--sql-keyword) 22%, transparent) }
+@media (forced-colors: active) {
+  .sql-input .sql-input-mirror { visibility: hidden }
+  .sql-input textarea { background: Canvas; color: CanvasText; caret-color: CanvasText }
+  .sql-input textarea::selection { color: HighlightText; background: Highlight }
 }

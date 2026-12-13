@@ -118,3 +118,27 @@ query -d Zoo -Q "IF USER_ID(N'demo_slide_zoo') IS NULL
     CREATE USER [demo_slide_zoo] FOR LOGIN [demo_slide_zoo] WITH DEFAULT_SCHEMA = [dbo];
 GRANT SELECT ON OBJECT::dbo.Animal TO [demo_slide_zoo];
 GRANT SELECT ON OBJECT::dbo.Relishes TO [demo_slide_zoo];"
+
+# The chapter editor and the fixed trigger demo have separate, narrowly scoped logins.
+for purpose in advanced trigger; do
+    login="demo_slide_$purpose"
+    password="Slide7_$(printf 'demo-slide-sql:%s:%s' "$purpose" "$QUIZ_DB_PASSWORD" | sha256sum | cut -d ' ' -f 1)"
+    query -d master -Q "IF SUSER_ID(N'$login') IS NULL
+        CREATE LOGIN [$login] WITH PASSWORD = N'$password', DEFAULT_DATABASE = [AdvancedSqlSlides], CHECK_POLICY = OFF;
+    ELSE
+        ALTER LOGIN [$login] WITH PASSWORD = N'$password';"
+    query -d AdvancedSqlSlides -Q "IF USER_ID(N'$login') IS NULL
+        CREATE USER [$login] FOR LOGIN [$login] WITH DEFAULT_SCHEMA = [dbo];"
+done
+unset password login
+query -d AdvancedSqlSlides -Q "
+GRANT SELECT ON OBJECT::dbo.products TO [demo_slide_advanced];
+GRANT SELECT ON OBJECT::dbo.customers TO [demo_slide_advanced];
+GRANT SELECT ON OBJECT::dbo.orders TO [demo_slide_advanced];
+GRANT SELECT ON OBJECT::dbo.order_items TO [demo_slide_advanced];
+GRANT EXECUTE ON OBJECT::dbo.getAge TO [demo_slide_advanced];
+GRANT EXECUTE ON OBJECT::dbo.getCustomerSales TO [demo_slide_advanced];
+GRANT EXECUTE ON OBJECT::dbo.getABCLevel TO [demo_slide_advanced];
+GRANT EXECUTE ON OBJECT::dbo.getCumulativeSales TO [demo_slide_advanced];
+GRANT EXECUTE ON OBJECT::dbo.getCustomerClassification TO [demo_slide_advanced];
+GRANT EXECUTE ON OBJECT::dbo.runTriggerDemo TO [demo_slide_trigger];"

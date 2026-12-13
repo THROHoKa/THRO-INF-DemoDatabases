@@ -2,6 +2,17 @@
 
 DemoDatabases provides SQL Server teaching databases, downloadable SQL exercises, the DbGate client, and interactive SQL Lab quizzes.
 
+## SQL files and exercises
+
+- **Exercises** lists the database exercise sheets whose names end in `_task.sql`. Keep the instructions and expected results in those files so students can check their answers.
+- **SQL Files** lists the matching worked solutions with their queries and expected results, together with the other SQL files in each database folder.
+- A file name opens its script in DbGate with the database selected. The **Download** button saves the original file.
+
+## SQL display style
+
+- Highlight SQL keywords in blue (`#1760DB`, exposed as `--sql-keyword`) in project-owned SQL displays, including editable lab fragments and slides. Keep the original casing. Identifiers, quoted text, parameters and comments keep the normal code color.
+- The lecture material uses the same color in its shared slide theme and records it in its slide design guide.
+
 ## Lecture slides
 
 - [THRO-INF-Material](https://github.com/THROHoKa/THRO-INF-Material) is the slide source. SQL Lab defaults to its `main` branch. Slide authors work in that repository.

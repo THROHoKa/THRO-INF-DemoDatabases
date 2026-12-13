@@ -35,7 +35,7 @@ The first run downloads the official Microsoft SQL Server 2022 and DbGate Commun
 Open [SQL Lab](http://127.0.0.1:8080) or the address printed by the build. Click **Open DbGate** to reach the preconfigured database tool. In DbGate, expand **Demo databases (SQL Server)** and select the database for your exercise.
 
 - For an interactive quiz, choose a unit on the start page. Complete only the missing fragment. SQL errors and result mismatches leave you on the same question. You earn one point for each correct answer, and completing a quiz displays **Passed** and your score on the start page.
-- In **SQL Files** or **Exercises**, click an exercise name to open it in a new DbGate query tab with its database selected. Write answers below the comments and run your queries when ready. Use **Download** if you want the `_task.sql` file. The matching file without `_task` is the worked solution. [DbGate SQL editor](https://docs.dbgate.io/dbgate/sql-and-queries/sql-editor/index.html)
+- **Exercises** lists the `_task.sql` exercise files, with space to write answers and the expected results in the comments. **SQL Files** lists the worked solutions and other SQL scripts by database. In either section, click a file name to open it in DbGate with the database selected, or use the **Download** button to save the original file. [DbGate SQL editor](https://docs.dbgate.io/dbgate/sql-and-queries/sql-editor/index.html)
 
 The default [DbGate address](http://127.0.0.1:3000) and the SQL Lab address are local to your computer. If a port is already in use, add `LAB_PORT=8081` or `DBGATE_PORT=3001` to the generated `.env` and rerun the build.
 

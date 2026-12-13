@@ -6,13 +6,24 @@ using System.Linq;
 using System.Reflection;
 using Microsoft.SqlServer.TransactSql.ScriptDom;
 
-return ZooSelect.IsAllowed(Console.In.ReadToEnd()) ? 0 : 2;
+var dataset = args.Length == 0 ? "zoo" : args[0];
+return SlideSelect.IsAllowed(Console.In.ReadToEnd(), dataset) ? 0 : 2;
 
-static class ZooSelect
+static class SlideSelect
 {
-    private static readonly HashSet<string> Tables = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> ZooTables = new(StringComparer.OrdinalIgnoreCase)
     {
         "Animal", "Relishes"
+    };
+
+    private static readonly HashSet<string> AdvancedTables = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "products", "customers", "orders", "order_items"
+    };
+
+    private static readonly HashSet<string> AdvancedFunctions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "getAge", "getCustomerSales", "getABCLevel", "getCumulativeSales", "getCustomerClassification"
     };
 
     private static readonly HashSet<string> Functions = new(StringComparer.OrdinalIgnoreCase)
@@ -27,8 +38,10 @@ static class ZooSelect
         "QualifiedJoin", "UnqualifiedJoin", "JoinParenthesisTableReference", "QueryDerivedTable", "InlineDerivedTable"
     };
 
-    public static bool IsAllowed(string sql)
+    public static bool IsAllowed(string sql, string dataset)
     {
+        if (dataset is not ("zoo" or "advanced-sql")) return false;
+        var advanced = dataset == "advanced-sql";
         if (sql.Length is 0 or > 10000 || sql.Contains('\0')) return false;
         var parser = new TSql160Parser(initialQuotedIdentifiers: true);
         var tree = parser.Parse(new StringReader(sql), out var errors);
@@ -40,10 +53,10 @@ static class ZooSelect
             return false;
         }
 
-        return Check(select);
+        return Check(select, advanced);
     }
 
-    private static bool Check(TSqlFragment node)
+    private static bool Check(TSqlFragment node, bool advanced)
     {
         switch (node)
         {
@@ -57,14 +70,14 @@ static class ZooSelect
                 var name = table.SchemaObject;
                 if (name.Identifiers.Count is < 1 or > 2 ||
                     (name.SchemaIdentifier != null && !name.SchemaIdentifier.Value.Equals("dbo", StringComparison.OrdinalIgnoreCase)) ||
-                    !Tables.Contains(name.BaseIdentifier.Value) || table.TableHints.Count != 0)
+                    !(advanced ? AdvancedTables : ZooTables).Contains(name.BaseIdentifier.Value) || table.TableHints.Count != 0)
                 {
                     return false;
                 }
                 break;
             case TableReference reference when !ReadOnlyReferences.Contains(reference.GetType().Name):
                 return false;
-            case FunctionCall function when function.CallTarget != null || !Functions.Contains(function.FunctionName.Value):
+            case FunctionCall function when !AllowedFunction(function, advanced):
                 return false;
         }
 
@@ -75,7 +88,7 @@ static class ZooSelect
 
             if (typeof(TSqlFragment).IsAssignableFrom(property.PropertyType))
             {
-                if (property.GetValue(node) is TSqlFragment child && !Check(child)) return false;
+                if (property.GetValue(node) is TSqlFragment child && !Check(child, advanced)) return false;
             }
             else if (property.PropertyType.IsGenericType &&
                 typeof(TSqlFragment).IsAssignableFrom(property.PropertyType.GetGenericArguments()[0]) &&
@@ -83,10 +96,20 @@ static class ZooSelect
             {
                 foreach (TSqlFragment child in children)
                 {
-                    if (!Check(child)) return false;
+                    if (!Check(child, advanced)) return false;
                 }
             }
         }
         return true;
     }
+
+    private static bool AllowedFunction(FunctionCall function, bool advanced)
+    {
+        if (function.CallTarget == null) return Functions.Contains(function.FunctionName.Value);
+        return advanced && function.CallTarget is MultiPartIdentifierCallTarget target &&
+            target.MultiPartIdentifier.Identifiers.Count == 1 &&
+            target.MultiPartIdentifier.Identifiers[0].Value.Equals("dbo", StringComparison.OrdinalIgnoreCase) &&
+            AdvancedFunctions.Contains(function.FunctionName.Value);
+    }
+
 }

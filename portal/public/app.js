@@ -131,18 +131,23 @@ function databaseName(folder) {
   return folder === 'Bikestore' ? 'BikeStore' : folder;
 }
 
-function fileLinks(group) {
+function fileLinks(folder, names, tasks = false) {
   const links = element('ul', '', 'resource-links');
-  for (const name of group.names) {
+  for (const name of names) {
     const item = element('li');
-    const material = encodeURIComponent(group.folder) + '/' + encodeURIComponent(name);
-    const title = fileTitles[name] || name;
+    const material = encodeURIComponent(folder) + '/' + encodeURIComponent(name);
+    const title = tasks ? fileTitles[name] || name : name;
     const open = link(title, '/open-in-dbgate/' + material);
     open.target = '_blank';
     open.rel = 'noopener';
     open.title = 'Open in DbGate';
-    const download = link('Download', '/materials/' + material, 'resource-download');
-    download.setAttribute('aria-label', 'Download ' + title + ' for ' + databaseName(group.folder));
+    open.className = 'resource-open';
+    const download = link('', '/materials/' + material, 'button button-outline resource-download');
+    const icon = element('span', '↓', 'download-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    download.append(icon, document.createTextNode('Download'));
+    download.download = name;
+    download.setAttribute('aria-label', 'Download ' + title + ' for ' + databaseName(folder));
     item.append(open, download);
     links.append(item);
   }
@@ -170,8 +175,9 @@ function showSqlFiles(lab) {
   sectionHeading('SQL Files');
   const downloads = element('div', '', 'material-list');
   for (const group of lab.materials) {
+    if (!group.files.length) continue;
     const row = element('section', '', 'material-row');
-    row.append(element('h2', databaseName(group.folder)), fileLinks(group));
+    row.append(element('h2', databaseName(group.folder)), fileLinks(group.folder, group.files));
     downloads.append(row);
   }
   main.append(downloads);
@@ -179,7 +185,8 @@ function showSqlFiles(lab) {
 
 function showExercises(lab) {
   sectionHeading('Exercises');
-  const groups = new Map(lab.materials.map(group => [databaseName(group.folder), { files: group, quizzes: [] }]));
+  const groups = new Map(lab.materials.filter(group => group.names.length)
+    .map(group => [databaseName(group.folder), { tasks: group, quizzes: [] }]));
   for (const quiz of lab.quizzes) {
     if (!groups.has(quiz.database)) groups.set(quiz.database, { quizzes: [] });
     groups.get(quiz.database).quizzes.push(quiz);
@@ -198,10 +205,87 @@ function showExercises(lab) {
       }
       card.append(element('h3', 'Quizzes'), quizzes);
     }
-    if (group.files) card.append(element('h3', 'SQL Files'), fileLinks(group.files));
+    if (group.tasks) card.append(element('h3', 'SQL Tasks'), fileLinks(group.tasks.folder, group.tasks.names, true));
     grid.append(card);
   }
   main.append(grid);
+}
+
+// SQL and the T-SQL and PostgreSQL syntax used in the lecture.
+const sqlKeywords = new Set(`
+  ADD AFTER ALL ALTER ALWAYS AND ANY AS ASC ASSERTION AUTHORIZATION BEFORE BEGIN BETWEEN BIGINT BINARY BIT BOOLEAN BREAK
+  BY CALL CASCADE CASE CAST CHAR CHARACTER CHECK CLOSE COLLATE COLUMN COMMENT COMMIT COMMITTED COMPUTE
+  CONSTRAINT CONTINUE CREATE CROSS CURRENT CURRENT_DATE CURRENT_TIME CURRENT_TIMESTAMP CURRENT_USER CURSOR
+  DATABASE DATE DATETIME DATETIME2 DATETIMEOFFSET DEALLOCATE DEC DECIMAL DECLARE DEFAULT DEFERRABLE DELETE
+  DENY DESC DISABLE DISTINCT DOMAIN DOUBLE DROP ELSE ENABLE END ESCAPE EXCEPT EXEC EXECUTE EXISTS FETCH
+  FIRST FLOAT FOLLOWING FOR FOREIGN FROM FULL FUNCTION GENERATED GLOBAL GO GRANT GROUP GROUPING HAVING
+  IDENTITY IDENTITY_INSERT IF IN INDEX INNER INOUT INSERT INSTEAD INT INTEGER INTERSECT INTERVAL INTO IS
+  ISNULL ISOLATION JOIN KEY LANGUAGE LAST LEFT LEVEL LIKE LIMIT LOCAL LOCK LOGIN MATCH MERGE MONEY NATIONAL
+  NATURAL NCHAR NEXT NO NOCHECK NOCOUNT NONE NOT NULL NULLS NUMERIC NVARCHAR OF OFF OFFSET ON ONLY OPEN
+  OPTION OR ORDER OUT OUTER OUTPUT OVER PARTITION PERCENT PIVOT PRECEDING PRECISION PRIMARY PRINT PRIOR
+  PRIVILEGES PROC PROCEDURE PUBLIC RANGE READ READ_COMMITTED_SNAPSHOT REAL RECURSIVE REFERENCES RENAME
+  REPEATABLE REPLACE RESTRICT RETURN RETURNS REVOKE RIGHT ROLE ROLLBACK ROLLUP ROW ROWS ROWCOUNT ROW_NUMBER
+  SAVE SAVEPOINT SCHEMA SCHEMABINDING SELECT SERIAL SERIALIZABLE SESSION_USER SET SETS SMALLDATETIME SMALLINT
+  SNAPSHOT SOME START SYSNAME SYSTEM_USER TABLE TEMP TEMPORARY TEXT THEN THROW TIES TIME TIMESTAMP TINYINT
+  TO TOP TRAN TRANSACTION TRIGGER TRIM TRUNCATE TRY TRY_CAST TRY_CONVERT UNION UNIQUE UNIQUEIDENTIFIER
+  UNBOUNDED UNCOMMITTED UNPIVOT UPDATE USE USER USING VALUE VALUES VARBINARY VARCHAR VIEW WHEN WHERE WHILE
+  WINDOW WITH WITHIN WORK WRITE XML TRUE FALSE FILTER LATERAL APPLY OVERLAPS MATERIALIZED MEMBER OBJECT RETURNING
+  PARTIAL SIMPLE STRICT RAISE NOTICE EXCEPTION CHECKPOINT CORRESPONDING OPTIMIZE MAXRECURSION
+  FAST_FORWARD FORWARD_ONLY SCROLL STATIC DYNAMIC KEYSET READ_ONLY OPTIMISTIC SCROLL_LOCKS CONVERT
+  RECONFIGURE TABLESAMPLE WAITFOR NULLIF CUBE COALESCE EXTRACT SUBSTRING POSITION
+`.trim().split(/\s+/));
+const sqlFunctions = new Set(`
+  ABS AVG CEILING CHARINDEX CONCAT COUNT COUNT_BIG CUME_DIST DATEADD DATEDIFF DENSE_RANK FLOOR FORMAT
+  FIRST_VALUE GETDATE LAG LAST_VALUE LEAD LEN LENGTH LOWER LTRIM MAX MIN NEWID NTILE PERCENT_RANK RAND
+  RANK ROUND RTRIM STRING_AGG SUM UPPER YEAR MONTH DAY
+`.trim().split(/\s+/));
+
+// Quoted strings, quoted names, comments and parameters are consumed before keyword matching.
+const sqlTokens = /--[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)|(\$(?:[a-z_]\w*)?\$)[\s\S]*?\1|(?:[neu]|u&)?'(?:''|\\.|[^'])*(?:'|$)|"(?:""|[^"])*(?:"|$)|\[(?:\]\]|[^\]])*(?:\]|$)|(?:@@?|##?|:)\w+|\$\d+|[\p{L}_][\p{L}\p{N}_$]*/giu;
+
+function highlightSqlCode(element, source = element.textContent) {
+  const fragment = document.createDocumentFragment();
+  let end = 0;
+  for (const token of source.matchAll(sqlTokens)) {
+    const value = token[0];
+    const word = value.toUpperCase();
+    const next = token.index + value.length;
+    const qualified = source[token.index - 1] === "." || source[next] === ".";
+    if (qualified || !(sqlKeywords.has(word) || sqlFunctions.has(word) && /^\s*\(/.test(source.slice(next)))) continue;
+    if (token.index > end) fragment.append(source.slice(end, token.index));
+    const span = document.createElement("span");
+    span.className = "sql-keyword";
+    span.textContent = value;
+    fragment.append(span);
+    end = next;
+  }
+  fragment.append(source.slice(end));
+  element.replaceChildren(fragment);
+}
+
+function sqlBlock(sql) {
+  const block = element('pre');
+  highlightSqlCode(block, sql);
+  return block;
+}
+
+function highlightedInput(entry) {
+  const wrapper = element('div', '', 'sql-input');
+  const mirror = element('pre', '', 'sql-input-mirror');
+  mirror.setAttribute('aria-hidden', 'true');
+  wrapper.append(mirror, entry);
+  function syncScroll() {
+    mirror.scrollTop = entry.scrollTop;
+    mirror.scrollLeft = entry.scrollLeft;
+  }
+  function refresh() {
+    highlightSqlCode(mirror, entry.value + '\n');
+    syncScroll();
+  }
+  entry.addEventListener('input', refresh);
+  entry.addEventListener('scroll', syncScroll, { passive: true });
+  refresh();
+  return wrapper;
 }
 
 function showQuiz(state, id) {
@@ -231,7 +315,7 @@ function showQuiz(state, id) {
 
   const form = element('form');
   const editor = element('div', '', 'sql-editor');
-  editor.append(element('pre', question.prefix));
+  editor.append(sqlBlock(question.prefix));
   const entryLabel = element('label', 'Enter the ' + question.kind + ' fragment', 'input-label');
   const entry = element('textarea');
   entryLabel.htmlFor = 'fragment';
@@ -240,8 +324,8 @@ function showQuiz(state, id) {
   entry.maxLength = 700;
   entry.spellcheck = false;
   entry.setAttribute('autocapitalize', 'off');
-  editor.append(entryLabel, entry);
-  if (question.suffix) editor.append(element('pre', question.suffix));
+  editor.append(entryLabel, highlightedInput(entry));
+  if (question.suffix) editor.append(sqlBlock(question.suffix));
   const actions = element('div', '', 'actions');
   const submit = element('button', 'Check answer', 'button');
   submit.type = 'submit';

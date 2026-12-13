@@ -144,10 +144,14 @@ function createLabServer({ password, dbgatePort, courseRoot, compare, probe, sli
     const groups = [];
     for (const folder of await fs.readdir(courseRoot, { withFileTypes: true })) {
       if (!folder.isDirectory() || !/^[A-Za-z][A-Za-z0-9_]{0,62}$/.test(folder.name)) continue;
-      const files = await fs.readdir(path.join(courseRoot, folder.name), { withFileTypes: true });
-      const names = files.filter(file => file.isFile() && /^(Basic SQL Queries|Advanced SQL Queries|Divisions SQL|Division SQL Queries|Recursion SQL Queries|Advanced Recursion SQL Queries)_task\.sql$/.test(file.name))
-        .map(file => file.name).sort();
-      if (names.length) groups.push({ folder: folder.name, names });
+      const entries = await fs.readdir(path.join(courseRoot, folder.name), { withFileTypes: true });
+      const sql = entries.filter(entry => entry.isFile() && /^[^.].*\.sql$/i.test(entry.name))
+        .map(entry => entry.name).sort((a, b) => a.localeCompare(b, 'en'));
+      const names = sql.filter(name => /_task\.sql$/i.test(name));
+      const files = sql.filter(name => !/_task\.sql$/i.test(name));
+      if (names.length || files.some(name => name.toLowerCase() === folder.name.toLowerCase() + '.sql')) {
+        groups.push({ folder: folder.name, names, files });
+      }
     }
     return groups.sort((a, b) => a.folder.localeCompare(b.folder, 'en'));
   }
@@ -214,18 +218,23 @@ function createLabServer({ password, dbgatePort, courseRoot, compare, probe, sli
           catch { return send(response, 404, {}); }
           const [folder, file, rest] = parts;
           const materials = await getMaterials();
-          if (rest !== undefined || !materials.some(group => group.folder === folder && group.names.includes(file))) {
+          if (rest !== undefined || !materials.some(group => group.folder === folder && (group.names.includes(file) || group.files.includes(file)))) {
             return send(response, 404, {});
           }
           const content = await fs.readFile(path.join(courseRoot, folder, file));
           if (editor) {
             const database = folder === 'Bikestore' ? 'BikeStore' : folder;
-            const title = database + ' · ' + file.replace(/_task\.sql$/, '');
-            return send(response, 200, { dbgatePort, database, title, sql: content.toString('utf8').replace(/^\uFEFF/, '') });
+            const title = database + ' · ' + file.replace(/(?:_task)?\.sql$/i, '');
+            let sql;
+            try { sql = new TextDecoder('utf-8', { fatal: true }).decode(content); }
+            catch { sql = new TextDecoder('windows-1252').decode(content); }
+            return send(response, 200, { dbgatePort, database, title, sql });
           }
+          const safeName = file.replace(/[^A-Za-z0-9._ -]/g, '_');
+          const encodedName = encodeURIComponent(file).replace(/['()*]/g, char => '%' + char.charCodeAt(0).toString(16));
           response.writeHead(200, {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Content-Disposition': 'attachment; filename="' + file + '"'
+            'Content-Type': 'application/sql',
+            'Content-Disposition': 'attachment; filename="' + safeName + '"; filename*=UTF-8\'\'' + encodedName
           });
           return response.end(content);
         }
@@ -393,8 +402,8 @@ if (require.main === module) {
     password, dbgatePort, slidesPort, slidesServiceUrl, courseRoot: '/course', ...databaseAccess(password)
   });
   service.listen(8080, '0.0.0.0');
-  const { createSlideSqlServer, createZooRunner } = require('./slide-sql.cjs');
-  createSlideSqlServer({ run: createZooRunner(password) }).listen(8081, '0.0.0.0');
+  const { createSlideSqlServer, createSlideSqlRunners } = require('./slide-sql.cjs');
+  createSlideSqlServer(createSlideSqlRunners(password)).listen(8081, '0.0.0.0');
 }
 
 module.exports = { createLabServer, compileFragment, resultMatches };
