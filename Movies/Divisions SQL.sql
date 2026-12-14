@@ -1,4 +1,4 @@
-﻿-- Worked solutions. Select the Movies demo database and run Movies.sql.
+-- Worked solutions. Select the Movies demo database and run Movies.sql.
 -- Expected output lists every row. NULL marks a missing value.
 -- Row order may vary with database collation and where sort values tie.
 
@@ -62,3 +62,23 @@ ORDER BY movie;
 -- Everything Everywhere All at Once
 -- Guardians of the Galaxy Vol. 3
 
+-- Alternative solution for Exercise 02 without CROSS JOIN syntax or a WITH clause.
+-- The comma-separated FROM sources pair every movie with every required property.
+-- The inner EXCEPT finds missing pairs. The outer EXCEPT removes movies with any missing pair.
+SELECT movie FROM movies
+
+EXCEPT
+
+SELECT movie FROM (
+    SELECT f.movie, g.Property
+    FROM movies AS f, (VALUES ('Action'), ('Adventure'), ('Sci-Fi')) AS g(Property)
+
+    EXCEPT
+
+    SELECT movie, property FROM movies
+) AS non_matching_movies;
+-- Expected result with the demo data (3 rows, in any order)
+-- movie
+-- Dune: Part Two
+-- Everything Everywhere All at Once
+-- Guardians of the Galaxy Vol. 3

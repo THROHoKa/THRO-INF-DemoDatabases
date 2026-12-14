@@ -93,6 +93,10 @@ for i in "${!databases[@]}"; do
     printf 'Loaded and verified: %s\n' "$database"
 done
 
+# Install the BikeStore ABC, model-age, and trigger demos on every load.
+# Suppress the teaching result sets while keeping SQL errors on stderr.
+query -d BikeStore -r1 -i "$data_root/Bikestore/ABC Analysis.sql" >/dev/null
+
 # The quizzes use a separate login with read access to the quiz databases.
 if [[ ! ${QUIZ_DB_PASSWORD:-} =~ ^Quiz7_[a-f0-9]{48}$ ]]; then
     echo 'The local quiz password is missing or invalid. Run the build script.' >&2
@@ -119,26 +123,27 @@ query -d Zoo -Q "IF USER_ID(N'demo_slide_zoo') IS NULL
 GRANT SELECT ON OBJECT::dbo.Animal TO [demo_slide_zoo];
 GRANT SELECT ON OBJECT::dbo.Relishes TO [demo_slide_zoo];"
 
-# The chapter editor and the fixed trigger demo have separate, narrowly scoped logins.
-for purpose in advanced trigger; do
+# Give each BikeStore slide demo its own narrowly scoped login.
+for purpose in advanced trigger abc; do
     login="demo_slide_$purpose"
     password="Slide7_$(printf 'demo-slide-sql:%s:%s' "$purpose" "$QUIZ_DB_PASSWORD" | sha256sum | cut -d ' ' -f 1)"
     query -d master -Q "IF SUSER_ID(N'$login') IS NULL
-        CREATE LOGIN [$login] WITH PASSWORD = N'$password', DEFAULT_DATABASE = [AdvancedSqlSlides], CHECK_POLICY = OFF;
+        CREATE LOGIN [$login] WITH PASSWORD = N'$password', DEFAULT_DATABASE = [BikeStore], CHECK_POLICY = OFF;
     ELSE
-        ALTER LOGIN [$login] WITH PASSWORD = N'$password';"
-    query -d AdvancedSqlSlides -Q "IF USER_ID(N'$login') IS NULL
+        ALTER LOGIN [$login] WITH PASSWORD = N'$password', DEFAULT_DATABASE = [BikeStore];"
+    query -d BikeStore -Q "IF USER_ID(N'$login') IS NULL
         CREATE USER [$login] FOR LOGIN [$login] WITH DEFAULT_SCHEMA = [dbo];"
 done
 unset password login
-query -d AdvancedSqlSlides -Q "
+query -d BikeStore -Q "
 GRANT SELECT ON OBJECT::dbo.products TO [demo_slide_advanced];
-GRANT SELECT ON OBJECT::dbo.customers TO [demo_slide_advanced];
-GRANT SELECT ON OBJECT::dbo.orders TO [demo_slide_advanced];
-GRANT SELECT ON OBJECT::dbo.order_items TO [demo_slide_advanced];
 GRANT EXECUTE ON OBJECT::dbo.getAge TO [demo_slide_advanced];
-GRANT EXECUTE ON OBJECT::dbo.getCustomerSales TO [demo_slide_advanced];
-GRANT EXECUTE ON OBJECT::dbo.getABCLevel TO [demo_slide_advanced];
-GRANT EXECUTE ON OBJECT::dbo.getCumulativeSales TO [demo_slide_advanced];
-GRANT EXECUTE ON OBJECT::dbo.getCustomerClassification TO [demo_slide_advanced];
-GRANT EXECUTE ON OBJECT::dbo.runTriggerDemo TO [demo_slide_trigger];"
+GRANT EXECUTE ON OBJECT::dbo.runTriggerDemo TO [demo_slide_trigger];
+
+GRANT SELECT ON OBJECT::dbo.customers TO [demo_slide_abc];
+GRANT SELECT ON OBJECT::dbo.orders TO [demo_slide_abc];
+GRANT SELECT ON OBJECT::dbo.order_items TO [demo_slide_abc];
+GRANT EXECUTE ON OBJECT::dbo.getCustomerSales TO [demo_slide_abc];
+GRANT EXECUTE ON OBJECT::dbo.getABCLevel TO [demo_slide_abc];
+GRANT EXECUTE ON OBJECT::dbo.getCumulativeSales TO [demo_slide_abc];
+GRANT EXECUTE ON OBJECT::dbo.getCustomerClassification TO [demo_slide_abc];"

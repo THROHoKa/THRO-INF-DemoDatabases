@@ -164,8 +164,32 @@ function showQuizzes(lab) {
     if (quiz.passed) cardHeader.append(element('span', 'Passed', 'pass'));
     card.append(cardHeader, element('h2', quiz.title), element('p', quiz.summary),
       element('p', quiz.score + ' / ' + quiz.total + ' points', 'score'));
-    card.append(link(quiz.passed ? 'View result' : quiz.score ? 'Continue quiz' : 'Start quiz',
-      quizUrl(quiz.id), 'button'));
+    if (quiz.passed) {
+      const actions = element('div', '', 'quiz-actions');
+      const restart = element('button', 'Restart', 'button');
+      restart.type = 'button';
+      actions.append(restart, link('View Result', quizUrl(quiz.id), 'button button-outline'));
+      const feedback = element('span', '', 'error');
+      feedback.setAttribute('role', 'status');
+      card.append(actions, feedback);
+      restart.addEventListener('click', async () => {
+        restart.disabled = true;
+        feedback.textContent = '';
+        try {
+          await request('/api/quiz/restart', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id: quiz.id})
+          });
+          if (card.isConnected) location.hash = quizUrl(quiz.id);
+        } catch (error) {
+          feedback.textContent = error.message;
+          restart.disabled = false;
+        }
+      });
+    } else {
+      card.append(link(quiz.score ? 'Continue quiz' : 'Start quiz', quizUrl(quiz.id), 'button'));
+    }
     grid.append(card);
   }
   main.append(grid);

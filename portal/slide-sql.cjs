@@ -10,8 +10,9 @@ const maxRows = 100;
 const maxConcurrent = 2;
 const datasets = new Map([
   ['zoo', { database: 'Zoo', user: 'demo_slide_zoo', salt: 'demo-slide-sql:' }],
-  ['advanced-sql', { database: 'AdvancedSqlSlides', user: 'demo_slide_advanced', salt: 'demo-slide-sql:advanced:' }],
-  ['advanced-sql-trigger', { database: 'AdvancedSqlSlides', user: 'demo_slide_trigger', salt: 'demo-slide-sql:trigger:' }]
+  ['advanced-sql', { database: 'BikeStore', user: 'demo_slide_advanced', salt: 'demo-slide-sql:advanced:' }],
+  ['bikestore-abc', { database: 'BikeStore', user: 'demo_slide_abc', salt: 'demo-slide-sql:abc:' }],
+  ['advanced-sql-trigger', { database: 'BikeStore', user: 'demo_slide_trigger', salt: 'demo-slide-sql:trigger:' }]
 ]);
 const triggerActions = new Set(['audit', 'insert', 'delete', 'update']);
 

@@ -7,3 +7,7 @@ compose.override.yaml
 
 # Local-only AI skill
 .agents/skills/install-databases/
+
+# Local project and agent instructions
+/PROJECT.md
+/AGENTS.md

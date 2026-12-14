@@ -18,12 +18,22 @@ static class SlideSelect
 
     private static readonly HashSet<string> AdvancedTables = new(StringComparer.OrdinalIgnoreCase)
     {
-        "products", "customers", "orders", "order_items"
+        "products"
+    };
+
+    private static readonly HashSet<string> AbcTables = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "customers", "orders", "order_items"
     };
 
     private static readonly HashSet<string> AdvancedFunctions = new(StringComparer.OrdinalIgnoreCase)
     {
-        "getAge", "getCustomerSales", "getABCLevel", "getCumulativeSales", "getCustomerClassification"
+        "getAge"
+    };
+
+    private static readonly HashSet<string> AbcFunctions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "getCustomerSales", "getABCLevel", "getCumulativeSales", "getCustomerClassification"
     };
 
     private static readonly HashSet<string> Functions = new(StringComparer.OrdinalIgnoreCase)
@@ -40,8 +50,7 @@ static class SlideSelect
 
     public static bool IsAllowed(string sql, string dataset)
     {
-        if (dataset is not ("zoo" or "advanced-sql")) return false;
-        var advanced = dataset == "advanced-sql";
+        if (dataset is not ("zoo" or "advanced-sql" or "bikestore-abc")) return false;
         if (sql.Length is 0 or > 10000 || sql.Contains('\0')) return false;
         var parser = new TSql160Parser(initialQuotedIdentifiers: true);
         var tree = parser.Parse(new StringReader(sql), out var errors);
@@ -53,10 +62,10 @@ static class SlideSelect
             return false;
         }
 
-        return Check(select, advanced);
+        return Check(select, dataset);
     }
 
-    private static bool Check(TSqlFragment node, bool advanced)
+    private static bool Check(TSqlFragment node, string dataset)
     {
         switch (node)
         {
@@ -70,14 +79,14 @@ static class SlideSelect
                 var name = table.SchemaObject;
                 if (name.Identifiers.Count is < 1 or > 2 ||
                     (name.SchemaIdentifier != null && !name.SchemaIdentifier.Value.Equals("dbo", StringComparison.OrdinalIgnoreCase)) ||
-                    !(advanced ? AdvancedTables : ZooTables).Contains(name.BaseIdentifier.Value) || table.TableHints.Count != 0)
+                    !(dataset switch { "advanced-sql" => AdvancedTables, "bikestore-abc" => AbcTables, _ => ZooTables }).Contains(name.BaseIdentifier.Value) || table.TableHints.Count != 0)
                 {
                     return false;
                 }
                 break;
             case TableReference reference when !ReadOnlyReferences.Contains(reference.GetType().Name):
                 return false;
-            case FunctionCall function when !AllowedFunction(function, advanced):
+            case FunctionCall function when !AllowedFunction(function, dataset):
                 return false;
         }
 
@@ -88,7 +97,7 @@ static class SlideSelect
 
             if (typeof(TSqlFragment).IsAssignableFrom(property.PropertyType))
             {
-                if (property.GetValue(node) is TSqlFragment child && !Check(child, advanced)) return false;
+                if (property.GetValue(node) is TSqlFragment child && !Check(child, dataset)) return false;
             }
             else if (property.PropertyType.IsGenericType &&
                 typeof(TSqlFragment).IsAssignableFrom(property.PropertyType.GetGenericArguments()[0]) &&
@@ -96,20 +105,20 @@ static class SlideSelect
             {
                 foreach (TSqlFragment child in children)
                 {
-                    if (!Check(child, advanced)) return false;
+                    if (!Check(child, dataset)) return false;
                 }
             }
         }
         return true;
     }
 
-    private static bool AllowedFunction(FunctionCall function, bool advanced)
+    private static bool AllowedFunction(FunctionCall function, string dataset)
     {
         if (function.CallTarget == null) return Functions.Contains(function.FunctionName.Value);
-        return advanced && function.CallTarget is MultiPartIdentifierCallTarget target &&
+        return dataset != "zoo" && function.CallTarget is MultiPartIdentifierCallTarget target &&
             target.MultiPartIdentifier.Identifiers.Count == 1 &&
             target.MultiPartIdentifier.Identifiers[0].Value.Equals("dbo", StringComparison.OrdinalIgnoreCase) &&
-            AdvancedFunctions.Contains(function.FunctionName.Value);
+            (dataset == "bikestore-abc" ? AbcFunctions : AdvancedFunctions).Contains(function.FunctionName.Value);
     }
 
 }

@@ -4,13 +4,13 @@ Practice Microsoft T-SQL with six sample databases. The SQL Lab start page links
 
 ## 1. Get the files
 
-Clone [THRO-INF-Databases](https://github.com/THROHoKa/THRO-INF-Databases) or choose **Code → Download ZIP** on GitHub and unzip it. Open a terminal in the folder containing `compose.yaml`, `build.ps1`, and `build.sh`.
+Clone [THRO-INF-DemoDatabases](https://github.com/THROHoKa/THRO-INF-DemoDatabases) or choose **Code → Download ZIP** on GitHub and unzip it. Open a terminal in the folder containing `compose.yaml`, `build.ps1`, and `build.sh`.
 
 For Git users:
 
 ```sh
-git clone https://github.com/THROHoKa/THRO-INF-Databases.git
-cd THRO-INF-Databases
+git clone https://github.com/THROHoKa/THRO-INF-DemoDatabases.git
+cd THRO-INF-DemoDatabases
 ```
 
 ## 2. Start the lab
@@ -18,7 +18,7 @@ cd THRO-INF-Databases
 | System | Run from the project folder |
 | --- | --- |
 | Windows PowerShell | `.\build.ps1` |
-| Windows PowerShell alternative | `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File 'C:\Users\hoka416\LRZ Sync+Share\( Home )\0__DB-INF\DemoDatabases\build.ps1'` |
+| Windows PowerShell alternative | `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1` |
 | macOS Terminal | `bash ./build.sh` |
 | Linux terminal | `bash ./build.sh` |
 

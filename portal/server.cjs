@@ -243,7 +243,8 @@ function createLabServer({ password, dbgatePort, courseRoot, compare, probe, sli
           '/app.js': ['app.js', 'text/javascript'],
           '/open-query.js': ['open-query.js', 'text/javascript'],
           '/style.css': ['style.css', 'text/css'],
-          '/th-rosenheim.svg': ['th-rosenheim.svg', 'image/svg+xml']
+          '/th-rosenheim.svg': ['th-rosenheim.svg', 'image/svg+xml'],
+          '/favicon.svg': ['favicon.svg', 'image/svg+xml']
         };
         if (own(assets, route)) {
           const [asset, type] = assets[route];
@@ -274,6 +275,28 @@ function createLabServer({ password, dbgatePort, courseRoot, compare, probe, sli
         } catch {
           return send(response, 503, { message: 'The slide service is temporarily unavailable.' });
         }
+      }
+
+      if (request.method === 'POST' && route === '/api/quiz/restart') {
+        if (request.headers.origin !== 'http://' + host ||
+            !request.headers['content-type']?.startsWith('application/json')) {
+          return send(response, 403, {message: 'Restart from the lab page.'});
+        }
+
+        let submission;
+        try { submission = await readBody(request); }
+        catch { return send(response, 400, {message: 'Choose a quiz to restart.'}); }
+        const id = submission?.id;
+        if (typeof id !== 'string' || !own(quizzes, id)) {
+          return send(response, 404, {message: 'Quiz not found.'});
+        }
+        if (!quizCard(id, progress).passed) {
+          return send(response, 409, {message: 'Only a completed quiz can be restarted.'});
+        }
+
+        progress[id] = 0;
+        storeProgress(response, progress);
+        return send(response, 200, currentQuestion(id, progress));
       }
 
       if (request.method === 'POST' && route === '/api/answers') {
